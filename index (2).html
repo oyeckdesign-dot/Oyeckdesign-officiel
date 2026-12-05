@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OYECKDESIGN — Le Design en MI-NSONE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      --bg-dark: #07040E;
+      --violet: #7C3AED;
+      --orange: #FF6B00;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: #FFFFFF;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Effet Verre Lumineux avec contour dégradé Violet / Orange */
+    .glass-bubble {
+      position: relative;
+      background: rgba(18, 11, 34, 0.58);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: 1.5rem;
+      box-shadow: 0 12px 40px -10px rgba(0, 0, 0, 0.7), inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .glass-bubble::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1.5px;
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.85), rgba(255, 107, 0, 0.85), rgba(255, 255, 255, 0.25));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .glass-pill {
+      position: relative;
+      background: rgba(25, 15, 48, 0.65);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 9999px;
+      box-shadow: 0 4px 20px rgba(124, 58, 237, 0.25);
+    }
+
+    .glass-pill::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1.25px;
+      background: linear-gradient(90deg, #7C3AED, #FF6B00);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .glass-btn {
+      position: relative;
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.35), rgba(255, 107, 0, 0.35));
+      backdrop-filter: blur(12px);
+      border-radius: 1rem;
+      transition: all 0.3s ease;
+    }
+
+    .glass-btn::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1.5px;
+      background: linear-gradient(135deg, #FF6B00, #7C3AED);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .glass-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 25px rgba(255, 107, 0, 0.45);
+    }
+
+    /* Animation défilement citation */
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .animate-marquee {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 32s linear infinite;
+    }
+    .animate-marquee:hover {
+      animation-play-state: paused;
+    }
+
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #07040E; }
+    ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #7C3AED, #FF6B00); border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo } = React;
+
+    // Citations quotidiennes originales (Philosophie, Stratégie, Art de la guerre)
+    const DAILY_QUOTES = [
+      { text: "La clarté visuelle est la première victoire d'une marque : ce qui se comprend en un regard s'impose sans effort.", theme: "Stratégie & Clarté" },
+      { text: "Ne cherchez pas à crier plus fort que vos rivaux ; sculptez une identité si singulière qu'elle rend toute comparaison inutile.", theme: "Art de la Distinction" },
+      { text: "La maîtrise des détails invisibles distingue l'œuvre mémorable du simple décor passager.", theme: "Philosophie du Design" },
+      { text: "Préparez l'image de votre empire avant la bataille : la perception précède toujours la conquête du marché.", theme: "Stratégie Visuelle" },
+      { text: "La simplicité n'est pas l'absence de richesse, mais l'élimination résolue de tout ce qui dilue votre puissance.", theme: "Principes de Maîtrise" },
+      { text: "Celui qui contrôle l'attention par l'esthétique oriente naturellement la décision de son audience.", theme: "Influence & Pouvoir" },
+      { text: "Chaque couleur est un ordre silencieux donné à l'émotion ; choisissez votre palette comme un stratège choisit son terrain.", theme: "Art de la Guerre Créatif" }
+    ];
+
+    // Conseils graphiques quotidiens
+    const DAILY_TIPS = [
+      { title: "La règle des 3 couleurs maximum", body: "Limitez votre identité à une couleur dominante (60%), une couleur secondaire (30%) et une couleur d'accentuation (10%) pour garantir une lisibilité immédiate." },
+      { title: "L'espace négatif est votre allié", body: "Laissez respirer vos textes et votre logo. Un visuel aéré inspire automatiquement le luxe, la confiance et le professionnalisme." },
+      { title: "Hiérarchie typographique", body: "N'utilisez jamais plus de deux familles de polices sur une même affiche : une police expressive pour les titres et une police épurée pour les informations." },
+      { title: "Cohérence Print & Web", body: "Exigez toujours une déclinaison vectorielle de votre logo afin qu'il reste parfaitement net aussi bien sur une photo de profil que sur un grand kakémono." },
+      { title: "Le contraste avant tout", body: "Vérifiez toujours que votre message principal se détache nettement de l'arrière-plan, même sur un écran de téléphone en plein soleil." },
+      { title: "L'impact des premières secondes", body: "Sur les réseaux sociaux, votre visuel dispose de moins de deux secondes pour capter l'œil : placez l'accroche essentielle au centre ou en haut à gauche." },
+      { title: "Préparez vos fichiers d'impression", body: "Pour vos flyers, brochures et cartes de visite, prévoyez toujours 3 mm de fonds perdus et un mode colorimétrique CMJN pour éviter toute mauvaise surprise." }
+    ];
+
+    const DEFAULT_DATA = {
+      pin: "2410",
+      brand: {
+        name: "OYECKDESIGN",
+        slogan: "Le design en MI-NSONE",
+        logoUrl: "",
+        bannerBgUrl: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1600&q=80",
+        welcomeTitle: "Sublimez votre image de marque avec l'excellence créative.",
+        welcomeText: "Bienvenue chez OYECKDESIGN, votre studio de conception et design graphique. Nous transformons vos idées en identités visuelles puissantes, percutantes et mémorables, pensées pour captiver votre audience et propulser vos projets.",
+        ctaOrder: "Passer commande",
+        ctaPortfolio: "Visiter le portfolio"
+      },
+      contact: {
+        whatsapp: "241077926224",
+        whatsappDisplay: "+241 077 92 62 24",
+        phone: "+241 066 17 89 05",
+        email: "oyeckdesign@gmail.com",
+        instagram: "https://instagram.com",
+        linkedin: "https://linkedin.com"
+      },
+      about: {
+        intro: "OYECKDESIGN est un studio créatif dédié à la communication visuelle moderne. Notre approche allie rigueur esthétique, sens stratégique et maîtrise des codes graphiques contemporains (« le design en MI-NSONE ») pour offrir à chaque entreprise, événement ou entrepreneur une signature unique.",
+        founderFirstName: "Oyeck",
+        founderLastName: "Design",
+        founderRole: "Fondateur & Directeur Artistique",
+        founderPhoto: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80",
+        founderBio: "Passionné par l'art visuel et la stratégie de marque, j'accompagne les entreprises, institutions et créateurs au Gabon et à l'international dans la construction d'une image forte, cohérente et durable."
+      },
+      accompaniment: {
+        subtitle: "Au-delà du graphisme, un partenaire stratégique à vos côtés.",
+        items: [
+          {
+            title: "Accompagnement Freelance Dédié",
+            desc: "Bénéficiez d'un directeur artistique flexible pour vos besoins ponctuels ou réguliers : direction créative, refonte de communication, suivi d'impression et conseil stratégique."
+          },
+          {
+            title: "Création de Sites Web Modernes",
+            desc: "Nous concevons et déployons votre présence en ligne : sites vitrines élégants, portfolios professionnels et pages de présentation optimisées pour mobile et ordinateur."
+          }
+        ]
+      },
+      services: [
+        { id: "srv-1", name: "Création de logo", price: 35000, welcome: "Donnez un visage inoubliable à votre marque.", desc: "Conception d'un logotype original et intemporel avec plusieurs pistes créatives, déclinaisons couleurs/noir & blanc et livraison des fichiers sources vectoriels HD." },
+        { id: "srv-2", name: "Affiche publicitaire & événementielle", price: 15000, welcome: "Captez l'attention dès le premier regard.", desc: "Création d'affiches percutantes pour concerts, soirées, conférences, campagnes commerciales et lancement de produits, optimisées pour l'affichage et les réseaux." },
+        { id: "srv-3", name: "Flyer pour impression & web", price: 12000, welcome: "Diffusez votre message avec style et clarté.", desc: "Mise en page dynamique recto ou recto-verso prête pour l'imprimerie (CMJN haute définition) et adaptée au partage digital sur WhatsApp et Instagram." },
+        { id: "srv-4", name: "Carte de visite", price: 10000, welcome: "Laissez une première impression irréprochable.", desc: "Design professionnel recto-verso reflétant votre standing, avec préparation technique pour finitions mates, brillantes ou dorure." },
+        { id: "srv-5", name: "Bannière web & réseaux", price: 12000, welcome: "Habillez vos espaces digitaux aux couleurs de votre succès.", desc: "Création de bannières sur mesure pour Facebook, LinkedIn, YouTube, sites web ou campagnes sponsorisées." },
+        { id: "srv-6", name: "CV professionnel", price: 10000, welcome: "Démarquez votre profil auprès des recruteurs.", desc: "Structuration moderne, élégante et lisible de votre parcours pour valoriser vos compétences et maximiser vos chances d'entretien." },
+        { id: "srv-7", name: "Charte graphique", price: 65000, welcome: "Garantissez l'harmonie de toutes vos communications.", desc: "Document complet définissant les règles d'utilisation de votre logo, vos codes couleurs officiels, vos typographies et vos principes graphiques." },
+        { id: "srv-8", name: "Identité visuelle complète", price: 90000, welcome: "Bâtissez un univers de marque cohérent et puissant.", desc: "Pack global incluant le logo, la charte graphique, la papeterie (carte de visite, en-tête) et les modèles pour réseaux sociaux." },
+        { id: "srv-9", name: "Mise en page", price: 20000, welcome: "Sublimez vos documents éditoriaux et rapports.", desc: "Organisation fluide et esthétique de vos textes, tableaux et visuels pour magazines, rapports d'activité, catalogues ou livres." },
+        { id: "srv-10", name: "Couverture (Livre / Album / Rapport)", price: 18000, welcome: "Donnez envie d'ouvrir votre œuvre.", desc: "Création de première et quatrième de couverture haute qualité pour ouvrages, ebooks, projets musicaux ou dossiers officiels." },
+        { id: "srv-11", name: "Brochure commerciale", price: 25000, welcome: "Présentez vos offres avec élégance et persuasion.", desc: "Conception de dépliants 2 ou 3 volets ou livrets de présentation détaillant vos services, produits et valeurs." },
+        { id: "srv-12", name: "Roll-up", price: 20000, welcome: "Imposez votre présence lors de vos salons et événements.", desc: "Design grand format haute résolution pensé pour être lisible à distance et valoriser votre stand." },
+        { id: "srv-13", name: "Kakémono", price: 20000, welcome: "Une signalétique verticale élégante et impactante.", desc: "Création graphique adaptée aux supports suspendus ou sur pied pour vos points de vente, conférences et expositions." },
+        { id: "srv-14", name: "Autres créations sur mesure", price: 15000, welcome: "Un besoin graphique spécifique ? Réalisons-le ensemble.", desc: "Packaging, étiquettes produits, visuels textiles, menus de restaurant, invitations VIP ou tout autre projet créatif personnalisé." }
+      ],
+      packs: [
+        { id: "pack-1", name: "Pack Lancement Pro", price: 50000, items: "Création de logo + Carte de visite + Flyer digital" },
+        { id: "pack-2", name: "Pack Événement VIP", price: 45000, items: "Affiche officielle + Bannière réseaux + Roll-up / Kakémono" },
+        { id: "pack-3", name: "Pack Identité Complète", price: 110000, items: "Logo + Charte graphique + Carte de visite + Brochure" }
+      ],
+      portfolio: [
+        { id: "pf-1", title: "Identité Visuelle — Maison Kora", category: "Identité & Logo", image: "https://images.unsplash.com/photo-1634942537034-2531766767d1?auto=format&fit=crop&w=1000&q=80", desc: "Création du logotype, palette chromatique et supports imprimés haut de gamme." },
+        { id: "pf-2", title: "Gala Prestige Night — Affiche Officielle", category: "Affiche & Événementiel", image: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1000&q=80", desc: "Direction artistique et déclinaisons grand format pour soirée de gala à Libreville." },
+        { id: "pf-3", title: "Cartes de Visite & Papeterie Élite", category: "Print & Carte de visite", image: "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=1000&q=80", desc: "Design minimaliste contrasté avec finitions soignées pour cabinet de conseil." }
+      ]
+    };
+
+    function App() {
+      const [data, setData] = useState(() => {
+        try {
+          const saved = localStorage.getItem("oyeckdesign_v2_data");
+          return saved ? JSON.parse(saved) : DEFAULT_DATA;
+        } catch {
+          return DEFAULT_DATA;
+        }
+      });
+
+      useEffect(() => {
+        try {
+          localStorage.setItem("oyeckdesign_v2_data", JSON.stringify(data));
+        } catch (e) {
+          console.error("Erreur de sauvegarde locale", e);
+        }
+      }, [data]);
+
+      // Calcul automatique de la citation et du conseil du jour
+      const dayOfYear = useMemo(() => {
+        const now = new Date();
+        const start = new Date(now.getFullYear(), 0, 0);
+        const diff = now - start;
+        return Math.floor(diff / (1000 * 60 * 60 * 24));
+      }, []);
+
+      const todayQuote = DAILY_QUOTES[dayOfYear % DAILY_QUOTES.length];
+      const todayTip = DAILY_TIPS[dayOfYear % DAILY_TIPS.length];
+
+      // Modales & États UI
+      const [selectedService, setSelectedService] = useState(null);
+      const [selectedPortfolio, setSelectedPortfolio] = useState(null);
+      const [selectedServicesCart, setSelectedServicesCart] = useState([]);
+      const [selectedPackId, setSelectedPackId] = useState("");
+      const [clientName, setClientName] = useState("");
+      const [clientNote, setClientNote] = useState("");
+
+      // Sécurité & Panneau Studio Privé
+      const [showPinModal, setShowPinModal] = useState(false);
+      const [pinInput, setPinInput] = useState("");
+      const [pinError, setPinError] = useState(false);
+      const [studioOpen, setStudioOpen] = useState(false);
+      const [studioTab, setStudioTab] = useState("general");
+      const [newPin, setNewPin] = useState("");
+
+      // Raccourci clavier discret Ctrl+Shift+L pour ouvrir l'accès admin
+      useEffect(() => {
+        const handleKey = (e) => {
+          if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "l") {
+            e.preventDefault();
+            setShowPinModal(true);
+          }
+        };
+        window.addEventListener("keydown", handleKey);
+        return () => window.removeEventListener("keydown", handleKey);
+      }, []);
+
+      const toggleServiceInQuote = (id) => {
+        setSelectedServicesCart((prev) =>
+          prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+        );
+      };
+
+      const totalEstimate = useMemo(() => {
+        const servicesSum = selectedServicesCart.reduce((acc, id) => {
+          const srv = data.services.find((s) => s.id === id);
+          return acc + (srv ? Number(srv.price) : 0);
+        }, 0);
+        const pack = data.packs.find((p) => p.id === selectedPackId);
+        const packSum = pack ? Number(pack.price) : 0;
+        return servicesSum + packSum;
+      }, [selectedServicesCart, selectedPackId, data.services, data.packs]);
+
+      const sendWhatsAppMessage = (customText) => {
+        const cleanPhone = data.contact.whatsapp.replace(/[^0-9]/g, "");
+        window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(customText)}`, "_blank", "noopener,noreferrer");
+      };
+
+      const handleQuoteSubmit = (e) => {
+        e.preventDefault();
+        const chosenServices = data.services
+          .filter((s) => selectedServicesCart.includes(s.id))
+          .map((s) => `• ${s.name} (${Number(s.price).toLocaleString()} FCFA)`);
+        const chosenPack = data.packs.find((p) => p.id === selectedPackId);
+
+        let lines = [`Bonjour *${data.brand.name}* 👋, je souhaite passer commande :`];
+        if (clientName.trim()) lines.push(`*Client :* ${clientName.trim()}`);
+        if (chosenPack) lines.push(`\n*Pack choisi :* ${chosenPack.name} (${Number(chosenPack.price).toLocaleString()} FCFA)`);
+        if (chosenServices.length > 0) lines.push(`\n*Services sélectionnés :*\n${chosenServices.join("\n")}`);
+        if (chosenServices.length === 0 && !chosenPack) lines.push(`\n*Demande :* Renseignement / Devis personnalisé`);
+        lines.push(`\n*Estimation totale :* ${totalEstimate.toLocaleString()} FCFA`);
+        if (clientNote.trim()) lines.push(`*Précisions :* ${clientNote.trim()}`);
+
+        sendWhatsAppMessage(lines.join("\n"));
+      };
+
+      const handlePinVerify = (e) => {
+        e.preventDefault();
+        if (pinInput === data.pin) {
+          setPinError(false);
+          setPinInput("");
+          setShowPinModal(false);
+          setStudioOpen(true);
+        } else {
+          setPinError(true);
+        }
+      };
+
+      // Gestion upload image locale (Base64) dans le Studio
+      const handleImageUpload = (file, callback) => {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => callback(ev.target.result);
+        reader.readAsDataURL(file);
+      };
+
+      return (
+        <div className="min-h-screen relative text-white selection:bg-[#FF6B00] selection:text-white">
+          {/* Arrière-plan global subtil avec lueurs violet & orange */}
+          <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+            <img
+              src={data.brand.bannerBgUrl}
+              alt=""
+              className="w-full h-full object-cover opacity-[0.08] scale-105"
+            />
+            <div className="absolute -top-40 -left-40 w-[500px] h-[500px] rounded-full bg-[#7C3AED]/20 blur-[140px]" />
+            <div className="absolute top-1/3 -right-40 w-[500px] h-[500px] rounded-full bg-[#FF6B00]/15 blur-[150px]" />
+            <div className="absolute bottom-0 left-1/4 w-[600px] h-[400px] rounded-full bg-[#7C3AED]/15 blur-[150px]" />
+          </div>
+
+          {/* 7 - CITATION DU JOUR DÉFILANTE */}
+          <div className="relative z-30 bg-gradient-to-r from-[#4C1D95]/90 via-[#6D28D9]/90 to-[#EA580C]/90 backdrop-blur-md border-b border-white/15 py-2.5 overflow-hidden">
+            <div className="animate-marquee flex items-center gap-12 text-xs sm:text-sm font-medium">
+              {[0, 1].map((dup) => (
+                <div key={dup} className="flex items-center gap-6 px-4">
+                  <span className="px-3 py-0.5 rounded-full bg-white/20 text-[11px] font-bold uppercase tracking-wider text-white">
+                    ✦ Citation du jour • {todayQuote.theme}
+                  </span>
+                  <span className="italic text-white/95">« {todayQuote.text} »</span>
+                  <span className="text-[#FFEDD5] font-bold">• {data.brand.name} — {data.brand.slogan}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* NAVIGATION */}
+          <header className="sticky top-0 z-30 px-4 pt-4">
+            <div className="max-w-7xl mx-auto glass-bubble px-5 py-3.5 flex items-center justify-between">
+              <a href="#accueil" className="flex items-center gap-3">
+                {data.brand.logoUrl ? (
+                  <img src={data.brand.logoUrl} alt={data.brand.name} className="w-11 h-11 rounded-xl object-cover border border-white/20" />
+                ) : (
+                  <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#7C3AED] to-[#FF6B00] flex items-center justify-center font-extrabold text-lg shadow-lg">
+                    OD
+                  </div>
+                )}
+                <div>
+                  <span className="text-lg sm:text-xl font-extrabold tracking-wider block leading-none">{data.brand.name}</span>
+                  <span className="text-[11px] font-semibold uppercase tracking-widest text-[#FF6B00] block mt-1">{data.brand.slogan}</span>
+                </div>
+              </a>
+
+              <nav className="hidden lg:flex items-center gap-6 text-xs font-semibold uppercase tracking-wider text-white/85">
+                <a href="#services" className="hover:text-[#FF6B00] transition">Services</a>
+                <a href="#portfolio" className="hover:text-[#FF6B00] transition">Portfolio</a>
+                <a href="#accompagnement" className="hover:text-[#FF6B00] transition">Accompagnement</a>
+                <a href="#apropos" className="hover:text-[#FF6B00] transition">À propos</a>
+                <a href="#conseil" className="hover:text-[#FF6B00] transition">Conseil du jour</a>
+                <a href="#contact" className="hover:text-[#FF6B00] transition">Contact</a>
+              </nav>
+
+              <a href="#commande" className="glass-btn px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white">
+                Devis & Commande
+              </a>
+            </div>
+          </header>
+
+          {/* BANNIÈRE PREMIUM D'ACCUEIL */}
+          <section id="accueil" className="relative z-10 max-w-7xl mx-auto px-4 pt-10 pb-16">
+            <div className="glass-bubble overflow-hidden p-8 sm:p-12 lg:p-16 relative">
+              <img
+                src={data.brand.bannerBgUrl}
+                alt="Bannière OYECKDESIGN"
+                className="absolute inset-0 w-full h-full object-cover opacity-20 mix-blend-luminosity pointer-events-none"
+              />
+              <div className="absolute inset-0 bg-gradient-to-br from-[#0B0614]/85 via-[#180B2E]/75 to-[#FF6B00]/20 pointer-events-none" />
+
+              <div className="relative z-10 max-w-3xl space-y-6">
+                <div className="inline-flex items-center gap-3 glass-pill px-4 py-2">
+                  {data.brand.logoUrl ? (
+                    <img src={data.brand.logoUrl} alt="Logo" className="w-6 h-6 rounded-full object-cover" />
+                  ) : (
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#FF6B00] animate-ping" />
+                  )}
+                  <span className="text-xs font-bold uppercase tracking-widest text-white">
+                    {data.brand.name} • <span className="text-[#FF6B00]">{data.brand.slogan}</span>
+                  </span>
+                </div>
+
+                <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold leading-tight tracking-tight">
+                  {data.brand.welcomeTitle}
+                </h1>
+
+                <p className="text-sm sm:text-lg text-white/80 leading-relaxed">
+                  {data.brand.welcomeText}
+                </p>
+
+                <div className="flex flex-wrap items-center gap-4 pt-3">
+                  <a
+                    href="#commande"
+                    className="px-7 py-4 rounded-2xl bg-gradient-to-r from-[#7C3AED] to-[#FF6B00] text-white font-bold text-sm shadow-lg shadow-[#FF6B00]/30 hover:scale-[1.02] transition"
+                  >
+                    {data.brand.ctaOrder} →
+                  </a>
+                  <a
+                    href="#portfolio"
+                    className="glass-btn px-7 py-4 text-white font-bold text-sm"
+                  >
+                    {data.brand.ctaPortfolio}
+                  </a>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* 1 - SECTION SERVICES (BULLES INTERACTIVES) */}
+          <section id="services" className="relative z-10 max-w-7xl mx-auto px-4 py-14">
+            <div className="text-center mb-12 space-y-3">
+              <div className="inline-block glass-pill px-6 py-2">
+                <span className="text-xs font-extrabold uppercase tracking-widest text-[#FF6B00]">Nos Expertises</span>
+              </div>
+              <div>
+                <h2 className="inline-block glass-bubble px-8 py-4 text-2xl sm:text-4xl font-extrabold">
+                  Nos Services Graphiques
+                </h2>
+              </div>
+              <p className="text-sm text-white/70 max-w-xl mx-auto">
+                Cliquez sur une bulle de service pour découvrir son message d'accueil, les détails de la prestation et son tarif.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+              {data.services.map((srv) => (
+                <button
+                  key={srv.id}
+                  onClick={() => setSelectedService(srv)}
+                  className="glass-bubble p-6 text-left group hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-4">
+                      <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#7C3AED]/40 to-[#FF6B00]/40 border border-white/15 flex items-center justify-center text-sm font-bold text-[#FF6B00]">
+                        ✦
+                      </span>
+                      <span className="glass-pill px-3 py-1 text-[11px] font-bold text-white">
+                        {Number(srv.price).toLocaleString()} FCFA
+                      </span>
+                    </div>
+                    <h3 className="text-base sm:text-lg font-bold text-white group-hover:text-[#FF6B00] transition">
+                      {srv.name}
+                    </h3>
+                    <p className="text-xs text-white/65 mt-2 line-clamp-2">{srv.welcome}</p>
+                  </div>
+
+                  <div className="mt-5 pt-3 border-t border-white/10 flex items-center justify-between text-xs font-bold text-[#FF6B00]">
+                    <span>Visiter le service</span>
+                    <span className="group-hover:translate-x-1 transition">→</span>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </section>
+
+          {/* 2 - PORTFOLIO PROFESSIONNEL */}
+          <section id="portfolio" className="relative z-10 max-w-7xl mx-auto px-4 py-14">
+            <div className="text-center mb-12 space-y-3">
+              <div className="inline-block glass-pill px-6 py-2">
+                <span className="text-xs font-extrabold uppercase tracking-widest text-[#FF6B00]">Galerie Officielle</span>
+              </div>
+              <div>
+                <h2 className="inline-block glass-bubble px-8 py-4 text-2xl sm:text-4xl font-extrabold">
+                  Portfolio & Réalisations
+                </h2>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+              {data.portfolio.map((item) => (
+                <div
+                  key={item.id}
+                  onClick={() => setSelectedPortfolio(item)}
+                  className="glass-bubble overflow-hidden cursor-pointer group flex flex-col"
+                >
+                  <div className="relative h-64 overflow-hidden">
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                    />
+                    <span className="absolute top-3 left-3 glass-pill px-3.5 py-1 text-[11px] font-bold text-white">
+                      {item.category}
+                    </span>
+                  </div>
+                  <div className="p-6 flex-1 flex flex-col justify-between">
+                    <div>
+                      <h3 className="text-lg font-bold text-white group-hover:text-[#FF6B00] transition">{item.title}</h3>
+                      <p className="text-xs sm:text-sm text-white/70 mt-2 leading-relaxed">{item.desc}</p>
+                    </div>
+                    <div className="mt-4 pt-3 border-t border-white/10 text-xs font-semibold text-[#FF6B00]">
+                      Agrandir le projet →
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* 3 - ACCOMPAGNEMENT (FREELANCE & SITES WEB) */}
+          <section id="accompagnement" className="relative z-10 max-w-7xl mx-auto px-4 py-14">
+            <div className="text-center mb-12 space-y-3">
+              <div className="inline-block glass-pill px-6 py-2">
+                <span className="text-xs font-extrabold uppercase tracking-widest text-[#FF6B00]">Partenaire de Croissance</span>
+              </div>
+              <div>
+                <h2 className="inline-block glass-bubble px-8 py-4 text-2xl sm:text-4xl font-extrabold">
+                  Accompagnement Freelance & Web
+                </h2>
+              </div>
+              <p className="text-sm text-white/75 max-w-2xl mx-auto">{data.accompaniment.subtitle}</p>
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-7">
+              {data.accompaniment.items.map((acc, idx) => (
+                <div key={idx} className="glass-bubble p-8 flex flex-col justify-between space-y-5">
+                  <div className="space-y-3">
+                    <span className="inline-block glass-pill px-4 py-1 text-xs font-bold text-[#FF6B00]">
+                      0{idx + 1} • Solution Sur Mesure
+                    </span>
+                    <h3 className="text-xl sm:text-2xl font-extrabold text-white">{acc.title}</h3>
+                    <p className="text-sm text-white/75 leading-relaxed">{acc.desc}</p>
+                  </div>
+                  <div>
+                    <button
+                      onClick={() => sendWhatsAppMessage(`Bonjour *${data.brand.name}*, je souhaite en savoir plus sur votre service : *${acc.title}*.`)}
+                      className="glass-btn px-5 py-3 text-xs font-bold uppercase tracking-wider text-white"
+                    >
+                      Discuter de ce projet →
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* 4 - À PROPOS DE NOUS & RESPONSABLE */}
+          <section id="apropos" className="relative z-10 max-w-7xl mx-auto px-4 py-14">
+            <div className="glass-bubble p-8 sm:p-12">
+              <div className="grid lg:grid-cols-12 gap-10 items-center">
+                <div className="lg:col-span-5 flex flex-col items-center text-center">
+                  <div className="relative p-1.5 rounded-3xl bg-gradient-to-br from-[#7C3AED] to-[#FF6B00] shadow-2xl">
+                    <img
+                      src={data.about.founderPhoto}
+                      alt={`${data.about.founderFirstName} ${data.about.founderLastName}`}
+                      className="w-64 h-72 sm:w-72 sm:h-80 object-cover rounded-[1.35rem]"
+                    />
+                  </div>
+                  <div className="mt-4 glass-pill px-5 py-2">
+                    <span className="font-extrabold text-sm text-white">
+                      {data.about.founderFirstName} {data.about.founderLastName}
+                    </span>
+                  </div>
+                  <span className="text-xs font-semibold text-[#FF6B00] mt-1.5">{data.about.founderRole}</span>
+                </div>
+
+                <div className="lg:col-span-7 space-y-6">
+                  <div className="inline-block glass-pill px-5 py-1.5">
+                    <span className="text-xs font-extrabold uppercase tracking-widest text-[#FF6B00]">À Propos de Nous</span>
+                  </div>
+                  <h2 className="text-2xl sm:text-4xl font-extrabold">
+                    L'esprit {data.brand.name} : <span className="text-[#FF6B00]">{data.brand.slogan}</span>
+                  </h2>
+                  <p className="text-sm sm:text-base text-white/80 leading-relaxed">{data.about.intro}</p>
+                  <div className="glass-bubble p-5 bg-white/[0.03]">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-[#FF6B00] mb-2">Parcours du Responsable</h4>
+                    <p className="text-xs sm:text-sm text-white/75 leading-relaxed">{data.about.founderBio}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* 6 - CONSEIL GRAPHIQUE QUOTIDIEN */}
+          <section id="conseil" className="relative z-10 max-w-5xl mx-auto px-4 py-10">
+            <div className="glass-bubble p-7 sm:p-10 text-center space-y-4">
+              <div className="inline-block glass-pill px-5 py-1.5">
+                <span className="text-xs font-extrabold uppercase tracking-widest text-[#FF6B00]">
+                  💡 Conseil Graphique du Jour (Mise à jour automatique)
+                </span>
+              </div>
+              <h3 className="text-xl sm:text-2xl font-extrabold text-white">{todayTip.title}</h3>
+              <p className="text-sm sm:text-base text-white/80 max-w-2xl mx-auto leading-relaxed">{todayTip.body}</p>
+            </div>
+          </section>
+
+          {/* 8 - PASSER COMMANDE & SIMULATEUR DE DEVIS */}
+          <section id="commande" className="relative z-10 max-w-7xl mx-auto px-4 py-14">
+            <div className="text-center mb-12 space-y-3">
+              <div className="inline-block glass-pill px-6 py-2">
+                <span className="text-xs font-extrabold uppercase tracking-widest text-[#FF6B00]">Estimation Instantanée</span>
+              </div>
+              <div>
+                <h2 className="inline-block glass-bubble px-8 py-4 text-2xl sm:text-4xl font-extrabold">
+                  Simulateur de Devis & Commande
+                </h2>
+              </div>
+            </div>
+
+            <form onSubmit={handleQuoteSubmit} className="grid lg:grid-cols-12 gap-8 items-start">
+              {/* Sélection des Packs & Services */}
+              <div className="lg:col-span-7 space-y-6">
+                <div className="glass-bubble p-6 sm:p-8 space-y-4">
+                  <h3 className="text-lg font-extrabold text-[#FF6B00]">1. Choisir un Pack Avantageux (Optionnel)</h3>
+                  <div className="grid sm:grid-cols-3 gap-3">
+                    {data.packs.map((pack) => {
+                      const active = selectedPackId === pack.id;
+                      return (
+                        <button
+                          type="button"
+                          key={pack.id}
+                          onClick={() => setSelectedPackId(active ? "" : pack.id)}
+                          className={`p-4 rounded-2xl border text-left transition ${
+                            active
+                              ? "bg-gradient-to-br from-[#7C3AED]/50 to-[#FF6B00]/50 border-[#FF6B00]"
+                              : "bg-white/5 border-white/10 hover:border-white/30"
+                          }`}
+                        >
+                          <div className="text-xs font-extrabold text-white">{pack.name}</div>
+                          <div className="text-sm font-black text-[#FF6B00] mt-1">{Number(pack.price).toLocaleString()} FCFA</div>
+                          <p className="text-[11px] text-white/70 mt-2">{pack.items}</p>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="glass-bubble p-6 sm:p-8 space-y-4">
+                  <h3 className="text-lg font-extrabold text-[#FF6B00]">2. Sélectionner des Services à la carte</h3>
+                  <div className="grid sm:grid-cols-2 gap-3 max-h-[380px] overflow-y-auto pr-1">
+                    {data.services.map((srv) => {
+                      const checked = selectedServicesCart.includes(srv.id);
+                      return (
+                        <label
+                          key={srv.id}
+                          onClick={() => toggleServiceInQuote(srv.id)}
+                          className={`p-3.5 rounded-2xl border cursor-pointer flex items-center justify-between gap-2 transition ${
+                            checked
+                              ? "bg-gradient-to-r from-[#7C3AED]/40 to-[#FF6B00]/40 border-[#FF6B00]"
+                              : "bg-white/5 border-white/10 hover:border-white/25"
+                          }`}
+                        >
+                          <div className="flex items-center gap-2.5">
+                            <span className={`w-4 h-4 rounded flex items-center justify-center text-[10px] font-bold ${checked ? "bg-[#FF6B00] text-white" : "border border-white/40"}`}>
+                              {checked ? "✓" : ""}
+                            </span>
+                            <span className="text-xs font-semibold text-white">{srv.name}</span>
+                          </div>
+                          <span className="text-xs font-bold text-[#FF6B00] shrink-0">
+                            {Number(srv.price).toLocaleString()} F
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              {/* Récapitulatif & Envoi WhatsApp */}
+              <div className="lg:col-span-5 glass-bubble p-6 sm:p-8 space-y-5 sticky top-24">
+                <h3 className="text-xl font-extrabold">Récapitulatif de votre devis</h3>
+
+                <div className="p-4 rounded-2xl bg-black/40 border border-white/10 flex items-center justify-between">
+                  <span className="text-xs uppercase tracking-wider text-white/70 font-bold">Total Estimé</span>
+                  <span className="text-2xl sm:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-[#A78BFA] to-[#FF6B00]">
+                    {totalEstimate.toLocaleString()} FCFA
+                  </span>
+                </div>
+
+                <div className="space-y-3">
+                  <input
+                    type="text"
+                    placeholder="Votre Nom ou Entreprise"
+                    value={clientName}
+                    onChange={(e) => setClientName(e.target.value)}
+                    className="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/15 text-sm text-white focus:outline-none focus:border-[#FF6B00]"
+                  />
+                  <textarea
+                    rows="3"
+                    placeholder="Détails de votre projet (couleurs, délais, textes...)"
+                    value={clientNote}
+                    onChange={(e) => setClientNote(e.target.value)}
+                    className="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/15 text-sm text-white focus:outline-none focus:border-[#FF6B00]"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  className="w-full py-4 rounded-2xl bg-gradient-to-r from-[#25D366] to-[#128C7E] text-white font-extrabold text-sm shadow-lg hover:scale-[1.01] transition flex items-center justify-center gap-2"
+                >
+                  Envoyer le devis sur WhatsApp →
+                </button>
+              </div>
+            </form>
+          </section>
+
+          {/* 5 - SECTION CONTACT & RÉSEAUX SOCIAUX */}
+          <section id="contact" className="relative z-10 max-w-7xl mx-auto px-4 py-14">
+            <div className="glass-bubble p-8 sm:p-12 text-center space-y-8">
+              <div className="space-y-2">
+                <span className="inline-block glass-pill px-5 py-1.5 text-xs font-extrabold uppercase tracking-widest text-[#FF6B00]">
+                  Restons Connectés
+                </span>
+                <h2 className="text-2xl sm:text-4xl font-extrabold">Contactez {data.brand.name}</h2>
+              </div>
+
+              <div className="grid sm:grid-cols-3 gap-4 max-w-4xl mx-auto">
+                <a
+                  href={`https://wa.me/${data.contact.whatsapp.replace(/[^0-9]/g, "")}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="glass-bubble p-5 hover:-translate-y-1 transition"
+                >
+                  <div className="text-xs font-bold uppercase text-[#25D366]">WhatsApp Direct</div>
+                  <div className="text-sm sm:text-base font-extrabold mt-1">{data.contact.whatsappDisplay}</div>
+                </a>
+
+                <a
+                  href={`tel:${data.contact.phone.replace(/\s+/g, "")}`}
+                  className="glass-bubble p-5 hover:-translate-y-1 transition"
+                >
+                  <div className="text-xs font-bold uppercase text-[#FF6B00]">Appel Téléphonique</div>
+                  <div className="text-sm sm:text-base font-extrabold mt-1">{data.contact.phone}</div>
+                </a>
+
+                <a
+                  href={`mailto:${data.contact.email}`}
+                  className="glass-bubble p-5 hover:-translate-y-1 transition"
+                >
+                  <div className="text-xs font-bold uppercase text-[#A78BFA]">Email Professionnel</div>
+                  <div className="text-sm sm:text-base font-extrabold mt-1 break-all">{data.contact.email}</div>
+                </a>
+              </div>
+
+              <div className="flex flex-wrap justify-center gap-4 pt-2">
+                <a
+                  href={`https://wa.me/${data.contact.whatsapp.replace(/[^0-9]/g, "")}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="glass-pill px-6 py-2.5 text-xs font-bold hover:text-[#25D366] transition"
+                >
+                  WhatsApp
+                </a>
+                <a
+                  href={data.contact.instagram}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="glass-pill px-6 py-2.5 text-xs font-bold hover:text-[#FF6B00] transition"
+                >
+                  Instagram
+                </a>
+                <a
+                  href={data.contact.linkedin}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="glass-pill px-6 py-2.5 text-xs font-bold hover:text-[#A78BFA] transition"
+                >
+                  LinkedIn
+                </a>
+              </div>
+            </div>
+          </section>
+
+          {/* PIED DE PAGE & ACCÈS PRIVÉ DISCRET */}
+          <footer className="relative z-10 border-t border-white/10 py-8 px-4 text-center text-xs text-white/60">
+            <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+              <p>© {new Date().getFullYear()} {data.brand.name} — {data.brand.slogan}. Tous droits réservés.</p>
+              <button
+                onClick={() => setShowPinModal(true)}
+                title="Espace Administrateur"
+                className="opacity-30 hover:opacity-100 transition px-3 py-1 rounded-lg border border-white/10 text-[11px]"
+              >
+                🔒 Studio
+              </button>
+            </div>
+          </footer>
+
+          {/* BULLE FLOTTANTE DE DISCUSSION WHATSAPP */}
+          <button
+            onClick={() => sendWhatsAppMessage(`Bonjour *${data.brand.name}* 👋, je vous contacte depuis votre site web pour discuter d'un projet.`)}
+            className="fixed bottom-6 right-6 z-40 glass-pill px-5 py-3.5 flex items-center gap-2.5 shadow-2xl hover:scale-105 transition cursor-pointer"
+          >
+            <span className="w-3 h-3 rounded-full bg-[#25D366] animate-pulse" />
+            <span className="text-xs font-extrabold text-white">Discuter en direct</span>
+          </button>
+
+          {/* MODALE DÉTAIL D'UN SERVICE */}
+          {selectedService && (
+            <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4" onClick={() => setSelectedService(null)}>
+              <div className="glass-bubble max-w-lg w-full p-7 sm:p-9 space-y-5" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-start justify-between gap-4">
+                  <span className="glass-pill px-4 py-1 text-xs font-bold text-[#FF6B00]">
+                    Tarif : {Number(selectedService.price).toLocaleString()} FCFA
+                  </span>
+                  <button onClick={() => setSelectedService(null)} className="text-white/60 hover:text-white text-lg font-bold">✕</button>
+                </div>
+
+                <h3 className="text-2xl font-extrabold text-white">{selectedService.name}</h3>
+                <div className="p-4 rounded-2xl bg-gradient-to-r from-[#7C3AED]/25 to-[#FF6B00]/25 border border-white/10 text-sm font-semibold text-[#FFEDD5]">
+                  « {selectedService.welcome} »
+                </div>
+                <p className="text-sm text-white/80 leading-relaxed">{selectedService.desc}</p>
+
+                <div className="flex flex-wrap gap-3 pt-2">
+                  <button
+                    onClick={() => {
+                      sendWhatsAppMessage(`Bonjour *${data.brand.name}* 👋, je souhaite commander le service : *${selectedService.name}* (${Number(selectedService.price).toLocaleString()} FCFA).`);
+                      setSelectedService(null);
+                    }}
+                    className="flex-1 py-3.5 px-5 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#FF6B00] text-white font-bold text-xs uppercase tracking-wider"
+                  >
+                    Commander sur WhatsApp
+                  </button>
+                  <button
+                    onClick={() => {
+                      if (!selectedServicesCart.includes(selectedService.id)) {
+                        setSelectedServicesCart([...selectedServicesCart, selectedService.id]);
+                      }
+                      setSelectedService(null);
+                      window.location.hash = "#commande";
+                    }}
+                    className="glass-btn py-3.5 px-5 text-xs font-bold"
+                  >
+                    Ajouter au devis
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* MODALE PORTFOLIO */}
+          {selectedPortfolio && (
+            <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4" onClick={() => setSelectedPortfolio(null)}>
+              <div className="glass-bubble max-w-2xl w-full overflow-hidden" onClick={(e) => e.stopPropagation()}>
+                <img src={selectedPortfolio.image} alt={selectedPortfolio.title} className="w-full max-h-[60vh] object-cover" />
+                <div className="p-6 flex items-center justify-between gap-4">
+                  <div>
+                    <span className="text-xs font-bold text-[#FF6B00]">{selectedPortfolio.category}</span>
+                    <h3 className="text-xl font-extrabold">{selectedPortfolio.title}</h3>
+                    <p className="text-xs text-white/75 mt-1">{selectedPortfolio.desc}</p>
+                  </div>
+                  <button onClick={() => setSelectedPortfolio(null)} className="glass-btn px-4 py-2 text-xs font-bold">Fermer</button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* 9 - MODALE DE CONNEXION SÉCURISÉE (CODE INVISIBLE SUR LE SITE) */}
+          {showPinModal && (
+            <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4" onClick={() => setShowPinModal(false)}>
+              <form onSubmit={handlePinVerify} className="glass-bubble max-w-sm w-full p-7 space-y-5 text-center" onClick={(e) => e.stopPropagation()}>
+                <h3 className="text-xl font-extrabold">Accès Administrateur</h3>
+                <p className="text-xs text-white/65">Saisissez votre code secret pour ouvrir le Studio de contrôle total.</p>
+                <input
+                  type="password"
+                  autoFocus
+                  value={pinInput}
+                  onChange={(e) => setPinInput(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full text-center tracking-[0.5em] px-4 py-3 rounded-xl bg-black/50 border border-white/20 text-lg font-bold focus:outline-none focus:border-[#FF6B00]"
+                />
+                {pinError && <p className="text-xs text-red-400 font-semibold">Code incorrect.</p>}
+                <div className="flex gap-3">
+                  <button type="button" onClick={() => setShowPinModal(false)} className="flex-1 py-3 rounded-xl bg-white/10 text-xs font-bold">Annuler</button>
+                  <button type="submit" className="flex-1 py-3 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#FF6B00] text-xs font-bold">Déverrouiller</button>
+                </div>
+              </form>
+            </div>
+          )}
+
+          {/* PANNEAU STUDIO ADMIN (CONTRÔLE TOTAL) */}
+          {studioOpen && (
+            <div className="fixed inset-0 z-50 bg-[#07040E]/95 backdrop-blur-xl overflow-y-auto p-4 sm:p-8">
+              <div className="max-w-5xl mx-auto glass-bubble p-6 sm:p-8 space-y-6">
+                <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/15 pb-4">
+                  <div>
+                    <h2 className="text-2xl font-extrabold text-[#FF6B00]">Studio OYECKDESIGN — Contrôle Total</h2>
+                    <p className="text-xs text-white/65">Modifiez librement l'ensemble des contenus, images, tarifs et paramètres de sécurité.</p>
+                  </div>
+                  <button onClick={() => setStudioOpen(false)} className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-red-500/80 text-xs font-bold transition">
+                    Fermer le Studio ✕
+                  </button>
+                </div>
+
+                {/* Onglets Studio */}
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    { id: "general", label: "Identité & Bannière" },
+                    { id: "services", label: "Services & Prix" },
+                    { id: "portfolio", label: "Portfolio" },
+                    { id: "about", label: "Profil & Contact" },
+                    { id: "security", label: "Sécurité & Sauvegarde" }
+                  ].map((tab) => (
+                    <button
+                      key={tab.id}
+                      onClick={() => setStudioTab(tab.id)}
+                      className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
+                        studioTab === tab.id ? "bg-gradient-to-r from-[#7C3AED] to-[#FF6B00] text-white" : "bg-white/5 text-white/70"
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+
+                {/* TAB 1: IDENTITÉ & BANNIÈRE */}
+                {studioTab === "general" && (
+                  <div className="space-y-4">
+                    <div className="grid sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="text-xs font-bold text-white/70 block mb-1">Nom du site</label>
+                        <input
+                          type="text"
+                          value={data.brand.name}
+                          onChange={(e) => setData({ ...data, brand: { ...data.brand, name: e.target.value } })}
+                          className="w-full px-3 py-2.5 rounded-xl bg-black/50 border border-white/15 text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-xs font-bold text-white/70 block mb-1">Slogan</label>
+                        <input
+                          type="text"
+                          value={data.brand.slogan}
+                          onChange={(e) => setData({ ...data, brand: { ...data.brand, slogan: e.target.value } })}
+                          className="w-full px-3 py-2.5 rounded-xl bg-black/50 border border-white/15 text-sm"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="text-xs font-bold text-white/70 block mb-1">Logo du site (Importer une image)</label>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={(e) => handleImageUpload(e.target.files[0], (url) => setData({ ...data, brand: { ...data.brand, logoUrl: url } }))}
+                          className="w-full text-xs text-white/70 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-[#7C3AED] file:text-white file:font-bold"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-xs font-bold text-white/70 block mb-1">Image de fond bannière (Importer)</label>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={(e) => handleImageUpload(e.target.files[0], (url) => setData({ ...data, brand: { ...data.brand, bannerBgUrl: url } }))}
+                          className="w-full text-xs text-white/70 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-[#FF6B00] file:text-white file:font-bold"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="text-xs font-bold text-white/70 block mb-1">Titre d'accueil de la bannière</label>
+                      <input
+                        type="text"
+                        value={data.brand.welcomeTitle}
+                        onChange={(e) => setData({ ...data, brand: { ...data.brand, welcomeTitle: e.target.value } })}
+                        className="w-full px-3 py-2.5 rounded-xl bg-black/50 border border-white/15 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs font-bold text-white/70 block mb-1">Texte d'accueil</label>
+                      <textarea
+                        rows="3"
+                        value={data.brand.welcomeText}
+                        onChange={(e) => setData({ ...data, brand: { ...data.brand, welcomeText: e.target.value } })}
+                        className="w-full px-3 py-2.5 rounded-xl bg-black/50 border border-white/15 text-sm"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {/* TAB 2: SERVICES & PRIX */}
+                {studioTab === "services" && (
+                  <div className="space-y-4 max-h-[55vh] overflow-y-auto pr-2">
+                    {data.services.map((srv, idx) => (
+                      <div key={srv.id} className="p-4 rounded-2xl bg-black/40 border border-white/10 space-y-2">
+                        <div className="grid sm:grid-cols-3 gap-3">
+                          <input
+                            type="text"
+                            value={srv.name}
+                            onChange={(e) => {
+                              const updated = [...data.services];
+                              updated[idx].name = e.target.value;
+                              setData({ ...data, services: updated });
+                            }}
+                            className="sm:col-span-2 px-3 py-2 rounded-lg bg-black/60 border border-white/15 text-xs font-bold"
+                          />
+                          <input
+                            type="number"
+                            value={srv.price}
+                            onChange={(e) => {
+                              const updated = [...data.services];
+                              updated[idx].price = Number(e.target.value);
+                              setData({ ...data, services: updated });
+                            }}
+                            className="px-3 py-2 rounded-lg bg-black/60 border border-white/15 text-xs font-bold text-[#FF6B00]"
+                          />
+                        </div>
+                        <input
+                          type="text"
+                          value={srv.welcome}
+                          placeholder="Message d'accueil du service"
+                          onChange={(e) => {
+                            const updated = [...data.services];
+                            updated[idx].welcome = e.target.value;
+                            setData({ ...data, services: updated });
+                          }}
+                          className="w-full px-3 py-2 rounded-lg bg-black/60 border border-white/15 text-xs"
+                        />
+                        <textarea
+                          rows="2"
+                          value={srv.desc}
+                          onChange={(e) => {
+                            const updated = [...data.services];
+                            updated[idx].desc = e.target.value;
+                            setData({ ...data, services: updated });
+                          }}
+                          className="w-full px-3 py-2 rounded-lg bg-black/60 border border-white/15 text-xs text-white/80"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* TAB 3: PORTFOLIO */}
+                {studioTab === "portfolio" && (
+                  <div className="space-y-4">
+                    <button
+                      onClick={() =>
+                        setData({
+                          ...data,
+                          portfolio: [
+                            {
+                              id: "pf-" + Date.now(),
+                              title: "Nouvelle Réalisation",
+                              category: "Design Graphique",
+                              image: "https://images.unsplash.com/photo-1626785774573-4b799315345d?auto=format&fit=crop&w=1000&q=80",
+                              desc: "Description de la création."
+                            },
+                            ...data.portfolio
+                          ]
+                        })
+                      }
+                      className="px-4 py-2 rounded-xl bg-[#FF6B00] text-xs font-bold"
+                    >
+                      + Ajouter un projet au Portfolio
+                    </button>
+
+                    <div className="space-y-4 max-h-[50vh] overflow-y-auto pr-2">
+                      {data.portfolio.map((item, idx) => (
+                        <div key={item.id} className="p-4 rounded-2xl bg-black/40 border border-white/10 space-y-3">
+                          <div className="flex justify-between items-center">
+                            <span className="text-xs font-bold text-[#FF6B00]">Projet #{idx + 1}</span>
+                            <button
+                              onClick={() => setData({ ...data, portfolio: data.portfolio.filter((p) => p.id !== item.id) })}
+                              className="text-xs text-red-400 font-bold"
+                            >
+                              Supprimer
+                            </button>
+                          </div>
+                          <div className="grid sm:grid-cols-2 gap-3">
+                            <input
+                              type="text"
+                              value={item.title}
+                              onChange={(e) => {
+                                const updated = [...data.portfolio];
+                                updated[idx].title = e.target.value;
+                                setData({ ...data, portfolio: updated });
+                              }}
+                              className="px-3 py-2 rounded-lg bg-black/60 border border-white/15 text-xs"
+                            />
+                            <input
+                              type="file"
+                              accept="image/*"
+                              onChange={(e) =>
+                                handleImageUpload(e.target.files[0], (url) => {
+                                  const updated = [...data.portfolio];
+                                  updated[idx].image = url;
+                                  setData({ ...data, portfolio: updated });
+                                })
+                              }
+                              className="text-xs text-white/70"
+                            />
+                          </div>
+                          <input
+                            type="text"
+                            value={item.desc}
+                            onChange={(e) => {
+                              const updated = [...data.portfolio];
+                              updated[idx].desc = e.target.value;
+                              setData({ ...data, portfolio: updated });
+                            }}
+                            className="w-full px-3 py-2 rounded-lg bg-black/60 border border-white/15 text-xs"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* TAB 4: PROFIL & CONTACT */}
+                {studioTab === "about" && (
+                  <div className="space-y-4">
+                    <div className="grid sm:grid-cols-3 gap-3">
+                      <div>
+                        <label className="text-xs text-white/70 block mb-1">Prénom</label>
+                        <input
+                          type="text"
+                          value={data.about.founderFirstName}
+                          onChange={(e) => setData({ ...data, about: { ...data.about, founderFirstName: e.target.value } })}
+                          className="w-full px-3 py-2 rounded-xl bg-black/50 border border-white/15 text-xs"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-xs text-white/70 block mb-1">Nom</label>
+                        <input
+                          type="text"
+                          value={data.about.founderLastName}
+                          onChange={(e) => setData({ ...data, about: { ...data.about, founderLastName: e.target.value } })}
+                          className="w-full px-3 py-2 rounded-xl bg-black/50 border border-white/15 text-xs"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-xs text-white/70 block mb-1">Photo de profil</label>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={(e) =>
+                            handleImageUpload(e.target.files[0], (url) => setData({ ...data, about: { ...data.about, founderPhoto: url } }))
+                          }
+                          className="w-full text-xs text-white/70"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="text-xs text-white/70 block mb-1">Parcours du responsable</label>
+                      <textarea
+                        rows="3"
+                        value={data.about.founderBio}
+                        onChange={(e) => setData({ ...data, about: { ...data.about, founderBio: e.target.value } })}
+                        className="w-full px-3 py-2 rounded-xl bg-black/50 border border-white/15 text-xs"
+                      />
+                    </div>
+                    <div className="grid sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="text-xs text-white/70 block mb-1">Lien Instagram</label>
+                        <input
+                          type="text"
+                          value={data.contact.instagram}
+                          onChange={(e) => setData({ ...data, contact: { ...data.contact, instagram: e.target.value } })}
+                          className="w-full px-3 py-2 rounded-xl bg-black/50 border border-white/15 text-xs"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-xs text-white/70 block mb-1">Lien LinkedIn</label>
+                        <input
+                          type="text"
+                          value={data.contact.linkedin}
+                          onChange={(e) => setData({ ...data, contact: { ...data.contact, linkedin: e.target.value } })}
+                          className="w-full px-3 py-2 rounded-xl bg-black/50 border border-white/15 text-xs"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* TAB 5: SÉCURITÉ & SAUVEGARDE */}
+                {studioTab === "security" && (
+                  <div className="space-y-5">
+                    <div className="p-4 rounded-2xl bg-black/40 border border-white/10 space-y-3">
+                      <h4 className="text-sm font-bold text-[#FF6B00]">Modifier le mot de passe d'accès</h4>
+                      <div className="flex gap-3">
+                        <input
+                          type="password"
+                          placeholder="Nouveau code secret"
+                          value={newPin}
+                          onChange={(e) => setNewPin(e.target.value)}
+                          className="flex-1 px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-sm"
+                        />
+                        <button
+                          onClick={() => {
+                            if (newPin.trim().length >= 4) {
+                              setData({ ...data, pin: newPin.trim() });
+                              setNewPin("");
+                              alert("Nouveau mot de passe enregistré avec succès !");
+                            } else {
+                              alert("Veuillez choisir un code d'au moins 4 caractères.");
+                            }
+                          }}
+                          className="px-5 py-2 rounded-xl bg-[#7C3AED] text-xs font-bold"
+                        >
+                          Enregistrer
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap gap-3">
+                      <button
+                        onClick={() => {
+                          if (confirm("Réinitialiser toutes les données aux valeurs par défaut ?")) {
+                            setData(DEFAULT_DATA);
+                          }
+                        }}
+                        className="px-4 py-2.5 rounded-xl bg-red-500/20 border border-red-500/40 text-red-300 text-xs font-bold"
+                      >
+                        Réinitialiser le site par défaut
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+  </script>
+</body>
+</html>
